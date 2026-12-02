@@ -45,6 +45,11 @@ export function ensureSchema(): Promise<void> {
 async function migrate() {
   const sql = db();
 
+  // Une seule requête quand le schéma est déjà en place : sans ce garde-fou,
+  // chaque démarrage à froid rejouait toutes les instructions DDL ci-dessous.
+  const ready = await sql`select 1 as ok from app_meta where key = 'schema_v1'`;
+  if (ready.length > 0) return;
+
   await sql`
     create table if not exists cars (
       id text primary key,
@@ -137,6 +142,8 @@ async function migrate() {
     insert into admin_credentials (id, salt, hash) values (1, ${BASE_SALT}, ${BASE_HASH})
     on conflict (id) do nothing
   `;
+
+  await sql`insert into app_meta (key, value) values ('schema_v1', '1') on conflict (key) do nothing`;
 }
 
 async function insertCar(sql: Sql, car: Car) {

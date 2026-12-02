@@ -48,15 +48,15 @@ export function fetchState(): Promise<SiteState> {
 }
 
 export function session(): Promise<{ authed: boolean }> {
-  return request<{ authed: boolean }>("/api/auth/session");
+  return request<{ authed: boolean }>("/api/auth");
 }
 
 export function login(password: string): Promise<{ authed: boolean }> {
-  return request<{ authed: boolean }>("/api/auth/login", body({ password }));
+  return request<{ authed: boolean }>("/api/auth", body({ action: "login", password }));
 }
 
 export function logout(): Promise<{ authed: boolean }> {
-  return request<{ authed: boolean }>("/api/auth/logout", body({}));
+  return request<{ authed: boolean }>("/api/auth", body({ action: "logout" }));
 }
 
 export function saveCar(car: Car): Promise<SiteState> {
@@ -64,11 +64,11 @@ export function saveCar(car: Car): Promise<SiteState> {
 }
 
 export function deleteCar(id: string): Promise<SiteState> {
-  return request<SiteState>(`/api/cars/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return request<SiteState>(`/api/cars?id=${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export function resetStock(): Promise<SiteState> {
-  return request<SiteState>("/api/cars/reset", body({}));
+  return request<SiteState>("/api/cars", body({ action: "reset" }));
 }
 
 export function saveCategory(
@@ -92,7 +92,7 @@ export function savePage(page: CustomPage): Promise<SiteState> {
 }
 
 export function deletePage(id: string): Promise<SiteState> {
-  return request<SiteState>(`/api/pages/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return request<SiteState>(`/api/pages?id=${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export function saveSettings(settings: SiteSettings): Promise<SiteState> {

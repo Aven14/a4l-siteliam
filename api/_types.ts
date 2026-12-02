@@ -4,7 +4,7 @@ export type { SiteState };
 
 export interface ApiRequest {
   method: string;
-  /** Chemin complet, par exemple /api/cars/seed-vexa-halo. */
+  /** Chemin complet, par exemple /api/car?id=seed-vexa-halo. */
   path: string;
   body: unknown;
   cookie: string | null;

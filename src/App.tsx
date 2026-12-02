@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -6,7 +6,7 @@ import Home from "./pages/Home";
 import Stock from "./pages/Stock";
 import Collection from "./pages/Collection";
 import CarPage from "./pages/CarPage";
-import Admin from "./pages/Admin";
+const Admin = lazy(() => import("./pages/Admin"));
 import CustomPageView from "./pages/CustomPageView";
 import NotFound from "./pages/NotFound";
 import { useSite } from "./store/site";
@@ -43,7 +43,20 @@ export default function App() {
           <Route path="/collection" element={<Collection />} />
           <Route path="/voiture/:id" element={<CarPage />} />
           <Route path="/page/:slug" element={<CustomPageView />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route
+            path="/admin"
+            element={
+              <Suspense
+                fallback={
+                  <div className="boot">
+                    <p className="boot-text">Chargement de l'administration…</p>
+                  </div>
+                }
+              >
+                <Admin />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

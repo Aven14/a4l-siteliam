@@ -174,12 +174,25 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
       return { status: 200, body: await loadState() };
     }
 
-    if (method === "GET" && route === "auth/session") {
+    if (method === "GET" && route === "auth") {
       return { status: 200, body: { authed: await hasSession(req) } };
     }
 
-    if (method === "POST" && route === "auth/login") {
-      const body = req.body as { password?: unknown } | null;
+    if (method === "POST" && route === "auth") {
+      const body = req.body as { action?: unknown; password?: unknown } | null;
+      const action = typeof body?.action === "string" ? body.action : "login";
+
+      if (action === "logout") {
+        await closeSession(req);
+        return {
+          status: 200,
+          body: { authed: false },
+          headers: { "set-cookie": clearedCookie() },
+        };
+      }
+
+      if (action !== "login") throw new HttpError(400, "Action inconnue.");
+
       const password = typeof body?.password === "string" ? body.password.trim() : "";
       if (!password) throw new HttpError(400, "Entrez le mot de passe.");
       if (!(await authenticate(password))) {
@@ -193,11 +206,6 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
       };
     }
 
-    if (method === "POST" && route === "auth/logout") {
-      await closeSession(req);
-      return { status: 200, body: { authed: false }, headers: { "set-cookie": clearedCookie() } };
-    }
-
     if (!(await hasSession(req))) {
       throw new HttpError(401, "Session expirée : reconnectez-vous.");
     }
@@ -205,6 +213,11 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
     const sql = db();
 
     if (method === "POST" && route === "cars") {
+      const body = (req.body ?? {}) as { action?: unknown };
+      if (body.action === "reset") {
+        await seedDemo();
+        return stateResponse(await loadState());
+      }
       const car = asCar(req.body);
       await sql`
         insert into cars (
@@ -228,15 +241,11 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
       return stateResponse(await loadState());
     }
 
-    if (method === "DELETE" && parts[0] === "cars" && parts[1]) {
-      const id = parts.slice(1).join("/");
+    if (method === "DELETE" && route === "cars") {
+      const id = url.searchParams.get("id") ?? "";
+      if (!id) throw new HttpError(400, "Voiture manquante.");
       await sql`delete from cars where id = ${id}`;
       await sql`update pages set car_ids = car_ids - ${id}`;
-      return stateResponse(await loadState());
-    }
-
-    if (method === "POST" && route === "cars/reset") {
-      await seedDemo();
       return stateResponse(await loadState());
     }
 
@@ -344,8 +353,9 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
       return stateResponse(await loadState());
     }
 
-    if (method === "DELETE" && parts[0] === "pages" && parts[1]) {
-      const id = parts.slice(1).join("/");
+    if (method === "DELETE" && route === "pages") {
+      const id = url.searchParams.get("id") ?? "";
+      if (!id) throw new HttpError(400, "Page manquante.");
       await sql`delete from pages where id = ${id}`;
       return stateResponse(await loadState());
     }
@@ -355,7 +365,7 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
       return stateResponse(await loadState());
     }
 
-    throw new HttpError(404, "Route inconnue.");
+    throw new HttpError(404, `Route inconnue : ${method} /${route}`);
   } catch (error) {
     if (error instanceof HttpError) {
       return { status: error.status, body: { ok: false, error: error.message } };
