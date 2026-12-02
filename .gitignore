@@ -1,0 +1,8 @@
+node_modules
+dist
+*.tsbuildinfo
+.freebuff
+.vercel
+.DS_Store
+.neon
+.env.local
