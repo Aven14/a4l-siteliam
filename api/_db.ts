@@ -1,8 +1,8 @@
 import { neon } from "@neondatabase/serverless";
-import type { Car, CustomPage, SiteSettings } from "../src/types";
-import type { SiteState } from "./_types";
-import { defaultCategories, defaultTags, seedCars } from "../src/data/seed";
-import { defaultSettings } from "../src/data/settings";
+import type { Car, CustomPage, SiteSettings } from "../src/types.js";
+import type { SiteState } from "./_types.js";
+import { defaultCategories, defaultTags, seedCars } from "../src/data/seed.js";
+import { defaultSettings } from "../src/data/settings.js";
 
 /**
  * Empreinte du mot de passe historique (H9-DP8W-JCRU-AGJC). Elle est seulement

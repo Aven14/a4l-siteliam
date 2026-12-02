@@ -1,4 +1,4 @@
-import type { Car } from "../types";
+import type { Car } from "../types.js";
 
 const now = Date.now();
 

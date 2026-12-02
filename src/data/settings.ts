@@ -1,4 +1,4 @@
-import type { SiteSettings } from "../types";
+import type { SiteSettings } from "../types.js";
 
 export const defaultSettings: SiteSettings = {
   name: "Hall 9",

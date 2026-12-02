@@ -1,8 +1,8 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
-import type { Car, CustomPage, SiteSettings } from "../src/types";
-import type { ApiRequest, ApiResponse, SiteState } from "./_types";
-import { db, ensureSchema, loadState, saveSettings, seedDemo } from "./_db";
-import { defaultSettings } from "../src/data/settings";
+import type { Car, CustomPage, SiteSettings } from "../src/types.js";
+import type { ApiRequest, ApiResponse, SiteState } from "./_types.js";
+import { db, ensureSchema, loadState, saveSettings, seedDemo } from "./_db.js";
+import { defaultSettings } from "../src/data/settings.js";
 
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const COOKIE_NAME = "h9_admin";
@@ -162,14 +162,14 @@ function stateResponse(state: SiteState, status = 200): ApiResponse {
 }
 
 export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
-  await ensureSchema();
-
   const url = new URL(req.path, "http://localhost");
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
   const route = parts.join("/");
   const method = req.method.toUpperCase();
 
   try {
+    await ensureSchema();
+
     if (method === "GET" && route === "state") {
       return { status: 200, body: await loadState() };
     }
@@ -359,6 +359,17 @@ export async function handleApi(req: ApiRequest): Promise<ApiResponse> {
   } catch (error) {
     if (error instanceof HttpError) {
       return { status: error.status, body: { ok: false, error: error.message } };
+    }
+    if (error instanceof Error && error.message.includes("DATABASE_URL")) {
+      console.error("[api]", error);
+      return {
+        status: 503,
+        body: {
+          ok: false,
+          error:
+            "Base de données non configurée : ajoutez DATABASE_URL dans les variables d'environnement du projet, puis redéployez.",
+        },
+      };
     }
     console.error("[api]", error);
     return {

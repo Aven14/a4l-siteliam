@@ -1,4 +1,4 @@
-import type { SiteState } from "../src/types";
+import type { SiteState } from "../src/types.js";
 
 export type { SiteState };
 

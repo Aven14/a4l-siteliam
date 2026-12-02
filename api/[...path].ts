@@ -1,4 +1,4 @@
-import { handleApi } from "./_handler";
+import { handleApi } from "./_handler.js";
 
 interface VercelRequestLike {
   method?: string;
